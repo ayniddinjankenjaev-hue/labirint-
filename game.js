@@ -1,5 +1,6 @@
-const tg = window.Telegram.WebApp;
-tg.expand();
+const tg = window.Telegram?.WebApp || { expand: ()=>{}, showAlert: (m)=>alert(m), sendData: ()=>{}, initDataUnsafe: {} };
+if (tg.expand) tg.expand();
+
 
 const user = tg.initDataUnsafe?.user || { id: 1001, first_name: "Ishtirokchi", last_name: "" };
 const fullName = `${user.first_name} ${user.last_name || ""}`.trim();
