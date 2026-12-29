@@ -1,4 +1,4 @@
-const SHEET_URL = ""; 
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxlnj3NFRWQdA66xN4ts93UvuTsh-79u7MofwvvyX0xXt4GjXCOE67HLYT3RNNa2d6R/exec"; 
 
 let appData = {
     settings: {
