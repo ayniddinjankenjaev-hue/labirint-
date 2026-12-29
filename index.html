@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LABIRINT — Intellektual Turnir</title>
+    <script src="https://telegram.org"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
+
+    <!-- YUQORI PANEL -->
+    <header class="top-bar">
+        <div class="logo" onclick="goHome()">🏛 LABIRINT</div>
+        <div class="user-stats">
+            <button class="mini-btn" onclick="openRules()">📜 Qoidalar</button>
+            <button class="mini-btn" onclick="openRating()">🏆 Reyting</button>
+            <button id="home-btn" class="mini-btn" onclick="goHome()" style="display: none;">🏠 Menyu</button>
+        </div>
+    </header>
+
+    <!-- YUKLANISH EKRANI -->
+    <div id="loader" class="loader-box">
+        <div class="spinner"></div>
+        <p>Turnir ma'lumotlari yuklanmoqda...</p>
+    </div>
+
+    <!-- 1. BOSH MENYU (LOBBY) -->
+    <main id="lobby-screen" class="screen">
+        <div class="welcome-box">
+            <span id="tournament-badge" class="badge">LABIRINT JAMOASI</span>
+            <h2>Intellektual O'yinlar Zali</h2>
+            <p id="user-greeting">Xush kelibsiz!</p>
+        </div>
+
+        <div class="games-menu">
+            <div id="card-kvest" class="menu-card" onclick="tryStartGame('kvest')">
+                <div class="menu-icon">🏛</div>
+                <div class="menu-info">
+                    <h3>Asosiy Kvest <span id="status-kvest" class="status-tag"></span></h3>
+                    <p>Mantiqiy jumboqlar va gravyuralar ortidagi sirni toping</p>
+                </div>
+                <div class="arrow">➔</div>
+            </div>
+
+            <div id="card-blits" class="menu-card" onclick="tryStartGame('blits')">
+                <div class="menu-icon">⚡</div>
+                <div class="menu-info">
+                    <h3>Tezkor Blits (30s) <span id="status-blits" class="status-tag"></span></h3>
+                    <p>30 soniya ichida 3 variantli tezkor savollar</p>
+                </div>
+                <div class="arrow">➔</div>
+            </div>
+
+            <div id="card-pole" class="menu-card" onclick="tryStartGame('pole')">
+                <div class="menu-icon">🎡</div>
+                <div class="menu-info">
+                    <h3>Mo'jizalar Maydoni <span id="status-pole" class="status-tag"></span></h3>
+                    <p>Barabanni aylantiring va yashirin so'zni oching</p>
+                </div>
+                <div class="arrow">➔</div>
+            </div>
+
+            <div id="card-millioner" class="menu-card" onclick="tryStartGame('millioner')">
+                <div class="menu-icon">💰</div>
+                <div class="menu-info">
+                    <h3>Kim Milliyoner? <span id="status-millioner" class="status-tag"></span></h3>
+                    <p>Intellektual narvon va 3 ta klassik yordam</p>
+                </div>
+                <div class="arrow">➔</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- QOIDALAR EKRANI (100% LOTINCHA) -->
+    <section id="rules-screen" class="screen">
+        <div class="card-box">
+            <h3 style="color: var(--gold); text-align: center; margin-bottom: 14px;">📜 Turnir Qoidalari</h3>
+            <div class="rules-list">
+                <p><b>🏛 Asosiy Kvest:</b> Rasmli va matnli mantiqiy jumboqlarni yeching. Noto'g'ri javob yozilsa, to'g'ri topmaguningizcha qayta urinish imkoni beriladi. Qiynalsangiz <b>"💡 Harf (+15s)"</b> yordamidan foydalaning (vaqtga 15 soniya qo'shiladi).</p>
+                <p><b>⚡ Tezkor Blits (30s):</b> 30 soniya ichida 3 variantli savollarga javob bering. To'g'ri javob +10 ball (ketma-ket 3 ta to'g'ri javob uchun X2 Kombo), xato javob -5 ball.</p>
+                <p><b>🎡 Mo'jizalar Maydoni:</b> Barabanni aylantiring va alifbodan harf tanlab yashirin so'zni oching. "BANKROT" tushsa, joriy raund ballari kuyadi.</p>
+                <p><b>💰 Kim Milliyoner?:</b> Har bir savolga 30 soniya vaqt beriladi. 5-savol kuyish chegarasi hisoblanadi. 3 ta yordam (50:50, Ishora, Zal fikri) mavjud.</p>
+                <p><b>🏆 Sertifikat va Reyting:</b> Har bir o'yin yakunida natijangizga mos shaxsiy Sertifikat beriladi va natijangiz reytingga qo'shiladi.</p>
+            </div>
+            <button class="gold-btn" onclick="goHome()" style="margin-top: 15px;">Tushunarli</button>
+        </div>
+    </section>
+
+    <!-- 2. ASOSIY KVEST -->
+    <section id="kvest-screen" class="screen">
+        <div class="game-header">
+            <span id="kvest-step">Bosqich: 1 / 1</span>
+            <span>⏱ <b id="kvest-timer">00:00</b></span>
+        </div>
+        <div class="card-box">
+            <div id="kvest-canvas-box" class="canvas-wrapper">
+                <div class="shield"></div>
+                <canvas id="kvest-canvas"></canvas>
+            </div>
+            <p id="kvest-question" class="q-text"></p>
+            <div id="kvest-text-area">
+                <div id="kvest-word-mask" class="word-mask"></div>
+                <input type="text" id="kvest-input" placeholder="Javobni kiriting..." autocomplete="off">
+                <div class="btn-row">
+                    <button class="gold-btn" onclick="checkKvestText()">Tekshirish</button>
+                    <button class="hint-btn" onclick="useKvestHint()">💡 Harf (+15s)</button>
+                </div>
+            </div>
+            <div id="kvest-options-area" class="options-list" style="display: none;"></div>
+            <div id="kvest-feedback" class="feedback"></div>
+        </div>
+    </section>
+
+    <!-- 3. TEZKOR BLITS (30 SONIYA, 3 VARIANT) -->
+    <section id="blits-screen" class="screen">
+        <div class="game-header">
+            <span>⏱ Vaqt: <b id="blits-timer" style="color: var(--gold);">30</b>s</span>
+            <span id="blits-combo" style="color: var(--success); font-weight: bold;"></span>
+            <span>Ball: <b id="blits-score">0</b> 💎</span>
+        </div>
+        <div class="card-box">
+            <p id="blits-question" class="q-text" style="font-size: 18px; min-height: 60px;"></p>
+            <div id="blits-options" class="options-list"></div>
+            <div id="blits-feedback" class="feedback"></div>
+        </div>
+    </section>
+
+    <!-- 4. MO'JIZALAR MAYDONI -->
+    <section id="pole-screen" class="screen">
+        <div class="game-header">
+            <span id="pole-step">So'z: 1 / 1</span>
+            <span>Ball: <b id="pole-score">0</b> 💎</span>
+        </div>
+        <div class="card-box">
+            <p id="pole-question" class="q-text"></p>
+            <div id="pole-board" class="pole-board"></div>
+            <div class="wheel-section">
+                <div id="wheel-display" class="wheel-display">🎡 Barabanni aylantiring!</div>
+                <button id="spin-btn" class="gold-btn" onclick="spinWheel()">🔄 Barabanni aylantirish</button>
+            </div>
+            <div id="keyboard" class="keyboard"></div>
+            <div id="pole-feedback" class="feedback"></div>
+        </div>
+    </section>
+
+    <!-- 5. KIM MILLIYONER -->
+    <section id="millioner-screen" class="screen">
+        <div class="game-header">
+            <span id="mil-level">Savol: 1 / 15</span>
+            <span>⏱ <b id="mil-timer">30</b>s</span>
+            <span>Yutuq: <b id="mil-prize">0</b> 💎</span>
+        </div>
+        <div class="lifelines">
+            <button id="life-50" class="life-btn" onclick="useLife50()">50 : 50</button>
+            <button id="life-hint" class="life-btn" onclick="useLifeHint()">💡 Ishora</button>
+            <button id="life-hall" class="life-btn" onclick="useLifeHall()">📊 Zal fikri</button>
+        </div>
+        <div class="card-box">
+            <p id="mil-question" class="q-text"></p>
+            <div id="mil-hint-box" class="hint-banner" style="display: none;"></div>
+            <div id="mil-options" class="options-list"></div>
+            <div id="mil-feedback" class="feedback"></div>
+        </div>
+    </section>
+
+    <!-- 6. JONLI REYTING EKRANI -->
+    <section id="rating-screen" class="screen">
+        <div class="card-box">
+            <h3 style="color: var(--gold); text-align: center; margin-bottom: 12px;">🏆 Turnir Reytingi</h3>
+            <div class="tab-row">
+                <button class="tab-btn active" onclick="filterRating('kvest', this)">Kvest</button>
+                <button class="tab-btn" onclick="filterRating('blits', this)">Blits</button>
+                <button class="tab-btn" onclick="filterRating('pole', this)">Maydon</button>
+                <button class="tab-btn" onclick="filterRating('millioner', this)">Milliyoner</button>
+            </div>
+            <div id="rating-list" class="rating-list"></div>
+        </div>
+    </section>
+
+    <!-- 7. YAKUNIY NATIJA VA SERTIFIKAT EKRANI -->
+    <section id="result-screen" class="screen">
+        <div class="card-box" style="text-align: center;">
+            <h2 style="color: var(--gold); margin-bottom: 6px;">🏆 NATIJANGIZ TAYYOR!</h2>
+            <p id="res-summary" style="color: #ccc; font-size: 14px; margin-bottom: 14px;"></p>
+
+            <div class="cert-preview">
+                <canvas id="cert-canvas" width="900" height="640"></canvas>
+            </div>
+
+            <button class="gold-btn" onclick="downloadCert()" style="margin-top: 12px;">📥 Sertifikatni yuklab olish</button>
+            <button class="dark-btn" onclick="sendResultToBot()" style="margin-top: 8px;">📤 Botga yuborish va menyuga qaytish</button>
+        </div>
+    </section>
+
+    <script src="game.js"></script>
+</body>
+</html>
