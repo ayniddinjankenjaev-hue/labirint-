@@ -168,4 +168,5 @@ function sendResultToBot() {
 
 function showFeedback(id, text, color) { const el = document.getElementById(id); el.innerText = text; el.style.color = color; }
 
-initApp();
+window.addEventListener("load", initApp);
+
